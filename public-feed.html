@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialConnect - Public Feed</title>
+    <link rel="stylesheet" href="public-feed-style.css">
+    <!-- Firebase SDK v8 -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="SocialConnect logo" class="app-logo">
+                <div>
+                    <h1 class="app-title"> SocialConnect</h1>
+                    <p class="app-subtitle">Discover what people are sharing</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    <span class="live-text">Live Feed</span>
+                </div>
+                <a href="index.html" class="btn btn-primary"> Join & Post</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h2 class="hero-title"> Welcome to Our Community</h2>
+            <p class="hero-description">
+                See what everyone is sharing right now! Join our growing community to post your own content.
+            </p>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-number" id="total-posts">0</span>
+                    <span class="stat-label">Posts</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="total-users">0</span>
+                    <span class="stat-label">Users</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="posts-today">0</span>
+                    <span class="stat-label">Today</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <h3 class="filter-title"> Explore Posts</h3>
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all">
+                         All Posts <span class="count-badge" id="all-count">0</span>
+                    </button>
+                    <button class="filter-tab" data-filter="recent">
+                         Recent <span class="count-badge" id="recent-count">0</span>
+                    </button>
+                    <button class="filter-tab" data-filter="images">
+                         With Images <span class="count-badge" id="images-count">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sort Options -->
+            <div class="sort-section">
+                <label class="sort-label">Sort by:</label>
+                <select id="sort-select" class="sort-select">
+                    <option value="newest"> Newest First</option>
+                    <option value="oldest"> Oldest First</option>
+                </select>
+            </div>
+
+            <!-- Loading State -->
+            <div id="posts-loading" class="posts-loading">
+                <div class="loading-animation">
+                    <div class="loading-spinner"></div>
+                    <p>Loading amazing posts...</p>
+                </div>
+            </div>
+
+            <!-- Posts Feed -->
+            <div id="posts-container" class="posts-grid hidden"></div>
+
+            <!-- No Posts State -->
+            <div id="no-posts" class="no-posts hidden">
+                <div class="no-posts-content">
+                    <div class="no-posts-icon"></div>
+                    <h3>No posts yet</h3>
+                    <p>Be the first to share something amazing!</p>
+                    <a href="index.html" class="btn btn-primary">Create First Post</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Image Modal -->
+    <div id="image-modal" class="image-modal hidden">
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-content">
+            <button id="close-modal" class="close-modal">×</button>
+            <img id="modal-image" src="" alt="Full size image">
+            <div class="modal-info">
+                <p class="modal-author" id="modal-author">User</p>
+                <p class="modal-time" id="modal-time">Time</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="public-feed.js"></script>
+</body>
+</html>

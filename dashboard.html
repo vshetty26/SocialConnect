@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Scheduler Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <!-- Firebase SDK v8 -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Authentication Section -->
+    <div id="auth-section" class="auth-section">
+        <div class="container">/Users/vamshishetty/Desktop/Screenshot_UI/Screenshot 2025-10-07 at 11.28.04 AM.png
+            <div class="auth-card">
+                <div class="auth-header">
+                    <img src="/logo.svg" alt="SocialConnect logo" class="auth-logo">
+                    <h1>Social Media Scheduler</h1>
+                    <p class="auth-subtitle">Schedule your posts with ease</p>
+                </div>
+                
+                <div class="auth-form">
+                    <div class="auth-toggle">
+                        <button id="login-tab" class="auth-tab active">Login</button>
+                        <button id="signup-tab" class="auth-tab">Sign Up</button>
+                    </div>
+                    
+                    <form id="auth-form">
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email</label>
+                            <input type="email" id="email" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="password">Password</label>
+                            <input type="password" id="password" class="form-control" required>
+                        </div>
+                        
+                        <div id="confirm-password-group" class="form-group hidden">
+                            <label class="form-label" for="confirm-password">Confirm Password</label>
+                            <input type="password" id="confirm-password" class="form-control">
+                        </div>
+                        
+                        <button type="submit" id="auth-button" class="btn btn-primary btn-full-width">
+                            <span id="auth-button-text">Login</span>
+                            <div id="auth-loading" class="loading-spinner hidden"></div>
+                        </button>
+                        
+                        <div id="auth-error" class="error-message hidden"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="main-dashboard" class="main-dashboard hidden">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img src="/logo.svg" alt="SocialConnect logo" class="app-logo">
+                    <h1 class="app-title">Social Media Scheduler Dashboard</h1>
+                </div>
+                <div class="header-actions">
+                    <span id="user-email" class="user-email"></span>
+                    <button id="logout-btn" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-container">
+            <!-- Navigation -->
+            <nav class="dashboard-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item active" data-view="overview">
+                        <i class="fas fa-home"></i>
+                        <span>Overview</span>
+                    </li>
+                    <li class="nav-item" data-view="calendar">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Content Calendar</span>
+                    </li>
+                    <li class="nav-item" data-view="analytics">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Analytics</span>
+                    </li>
+                    <li class="nav-item" data-view="campaigns">
+                        <i class="fas fa-bullhorn"></i>
+                        <span>Campaign Manager</span>
+                    </li>
+                    <li class="nav-item" data-view="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main class="dashboard-main">
+                <!-- Date/Time Selector -->
+                <div class="date-selector">
+                    <h2>Dashboard Overview</h2>
+                    <div class="date-controls">
+                        <button class="btn btn-secondary btn-small">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span class="current-date">June 2023</span>
+                        <button class="btn btn-secondary btn-small">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button class="btn btn-primary btn-small">
+                            <i class="fas fa-calendar-day"></i> Today
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Key Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Total Revenue</h3>
+                            <i class="fas fa-rupee-sign metric-icon"></i>
+                        </div>
+                        <div class="metric-value">₹0</div>
+                        <div class="metric-footer">
+                            <span class="metric-change positive">Free Plan</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Total Posts Published</h3>
+                            <i class="fas fa-file-alt metric-icon"></i>
+                        </div>
+                        <div class="metric-value">61</div>
+                        <div class="metric-footer">
+                            <span class="metric-change positive">+12% from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Engagement Rate</h3>
+                            <i class="fas fa-heart metric-icon"></i>
+                        </div>
+                        <div class="metric-value">6.4%</div>
+                        <div class="metric-footer">
+                            <span class="metric-change positive">
+                                <i class="fas fa-arrow-up"></i> 2.1%
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Total Reach</h3>
+                            <i class="fas fa-users metric-icon"></i>
+                        </div>
+                        <div class="metric-value">22K</div>
+                        <div class="metric-footer">
+                            <span class="metric-change positive">
+                                <i class="fas fa-arrow-up"></i> 5.3K
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Scheduled Posts</h3>
+                            <i class="fas fa-clock metric-icon"></i>
+                        </div>
+                        <div class="metric-value">22</div>
+                        <div class="metric-footer">
+                            <span class="metric-change neutral">3 today</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Published Posts</h3>
+                            <i class="fas fa-check-circle metric-icon"></i>
+                        </div>
+                        <div class="metric-value">39</div>
+                        <div class="metric-footer">
+                            <span class="metric-change positive">+5 this week</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Draft Posts</h3>
+                            <i class="fas fa-edit metric-icon"></i>
+                        </div>
+                        <div class="metric-value">8</div>
+                        <div class="metric-footer">
+                            <span class="metric-change negative">-2 from last week</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Active Campaigns</h3>
+                            <i class="fas fa-rocket metric-icon"></i>
+                        </div>
+                        <div class="metric-value">7</div>
+                        <div class="metric-footer">
+                            <span class="metric-change positive">+1 this month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Platform Performance and Content Chart Row -->
+                <div class="dashboard-row">
+                    <!-- Platform Performance Cards -->
+                    <div class="platform-performance">
+                        <h3>Platform Performance</h3>
+                        <div class="platform-cards">
+                            <div class="platform-card instagram">
+                                <div class="platform-header">
+                                    <i class="fab fa-instagram platform-icon"></i>
+                                    <h4>Instagram</h4>
+                                </div>
+                                <div class="platform-stats">
+                                    <div class="stat">
+                                        <span class="stat-label">Posts</span>
+                                        <span class="stat-value">24</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Engagement</span>
+                                        <span class="stat-value">8.2%</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Reach</span>
+                                        <span class="stat-value">12.4K</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Followers</span>
+                                        <span class="stat-value">1.2K</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="platform-card facebook">
+                                <div class="platform-header">
+                                    <i class="fab fa-facebook-f platform-icon"></i>
+                                    <h4>Facebook</h4>
+                                </div>
+                                <div class="platform-stats">
+                                    <div class="stat">
+                                        <span class="stat-label">Posts</span>
+                                        <span class="stat-value">18</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Engagement</span>
+                                        <span class="stat-value">5.7%</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Reach</span>
+                                        <span class="stat-value">8.7K</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Followers</span>
+                                        <span class="stat-value">2.4K</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="platform-card twitter">
+                                <div class="platform-header">
+                                    <i class="fab fa-twitter platform-icon"></i>
+                                    <h4>Twitter</h4>
+                                </div>
+                                <div class="platform-stats">
+                                    <div class="stat">
+                                        <span class="stat-label">Posts</span>
+                                        <span class="stat-value">12</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Engagement</span>
+                                        <span class="stat-value">3.4%</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Reach</span>
+                                        <span class="stat-value">5.2K</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Followers</span>
+                                        <span class="stat-value">890</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="platform-card linkedin">
+                                <div class="platform-header">
+                                    <i class="fab fa-linkedin-in platform-icon"></i>
+                                    <h4>LinkedIn</h4>
+                                </div>
+                                <div class="platform-stats">
+                                    <div class="stat">
+                                        <span class="stat-label">Posts</span>
+                                        <span class="stat-value">7</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Engagement</span>
+                                        <span class="stat-value">4.1%</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Reach</span>
+                                        <span class="stat-value">3.8K</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Followers</span>
+                                        <span class="stat-value">1.5K</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Performance Chart -->
+                    <div class="content-chart">
+                        <h3>Content Performance</h3>
+                        <div class="chart-container">
+                            <canvas id="contentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Posting Schedule and Analytics Row -->
+                <div class="dashboard-row">
+                    <!-- Posting Schedule Timeline -->
+                    <div class="posting-schedule">
+                        <div class="section-header">
+                            <h3>Today's Posting Schedule</h3>
+                            <div class="filter-controls">
+                                <select class="platform-filter">
+                                    <option>All Platforms</option>
+                                    <option>Instagram</option>
+                                    <option>Facebook</option>
+                                    <option>Twitter</option>
+                                    <option>LinkedIn</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="timeline-container">
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="time">09:00 AM</div>
+                                    <div class="timeline-content">
+                                        <div class="post-preview">
+                                            <div class="post-header">
+                                                <span class="platform-badge instagram">Instagram</span>
+                                                <span class="status-badge scheduled">Scheduled</span>
+                                            </div>
+                                            <div class="post-text">Excited to announce our new product launch! 🚀 #innovation #tech</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="time">12:30 PM</div>
+                                    <div class="timeline-content">
+                                        <div class="post-preview">
+                                            <div class="post-header">
+                                                <span class="platform-badge facebook">Facebook</span>
+                                                <span class="status-badge scheduled">Scheduled</span>
+                                            </div>
+                                            <div class="post-text">Join us for our webinar this Friday at 2 PM. Register now!</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="time">03:15 PM</div>
+                                    <div class="timeline-content">
+                                        <div class="post-preview">
+                                            <div class="post-header">
+                                                <span class="platform-badge twitter">Twitter</span>
+                                                <span class="status-badge published">Published</span>
+                                            </div>
+                                            <div class="post-text">Just hit 10K followers! Thank you for all the support. 🙌 #milestone</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="time">06:00 PM</div>
+                                    <div class="timeline-content">
+                                        <div class="post-preview">
+                                            <div class="post-header">
+                                                <span class="platform-badge linkedin">LinkedIn</span>
+                                                <span class="status-badge draft">Draft</span>
+                                            </div>
+                                            <div class="post-text">Industry insights: How AI is transforming digital marketing strategies.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Trends -->
+                    <div class="analytics-trends">
+                        <h3>Engagement Trends (6 Months)</h3>
+                        <div class="chart-container">
+                            <canvas id="analyticsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="success-toast" class="toast success-toast hidden">
+        <div class="toast-content">
+            <span class="toast-icon"></span>
+            <span id="toast-message">Success!</span>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

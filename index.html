@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Post Scheduler</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK v8 -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+</head>
+<body>
+    <!-- Authentication Section -->
+    <div id="auth-section" class="auth-section">
+        <div class="container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <img src="/logo.svg" alt="SocialConnect logo" class="auth-logo">
+                    <h1> Social Media Scheduler</h1>
+                    <p class="auth-subtitle">Schedule your posts with ease - Image Upload Fixed!</p>
+                </div>
+                
+                <div class="auth-form">
+                    <div class="auth-toggle">
+                        <button id="login-tab" class="auth-tab active">Login</button>
+                        <button id="signup-tab" class="auth-tab">Sign Up</button>
+                    </div>
+                    
+                    <form id="auth-form">
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email</label>
+                            <input type="email" id="email" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="password">Password</label>
+                            <input type="password" id="password" class="form-control" required>
+                        </div>
+                        
+                        <div id="confirm-password-group" class="form-group hidden">
+                            <label class="form-label" for="confirm-password">Confirm Password</label>
+                            <input type="password" id="confirm-password" class="form-control">
+                        </div>
+                        
+                        <button type="submit" id="auth-button" class="btn btn-primary btn-full-width">
+                            <span id="auth-button-text">Login</span>
+                            <div id="auth-loading" class="loading-spinner hidden"></div>
+                        </button>
+                        
+                        <div id="auth-error" class="error-message hidden"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="main-app hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img src="/logo.svg" alt="SocialConnect logo" class="app-logo">
+                    <h1 class="app-title"> Social Media Scheduler</h1>
+                </div>
+                <div class="header-actions">
+                    <span id="user-email" class="user-email"></span>
+                    <button id="logout-btn" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Create Post Section -->
+            <div class="create-post-card">
+                <h2 class="create-post-title"> Schedule a New Post</h2>
+                <form id="create-post-form" class="create-post-form">
+                    <div class="form-group">
+                        <label class="form-label" for="post-content">Content </label>
+                        <textarea 
+                            id="post-content" 
+                            class="form-control post-textarea" 
+                            placeholder="What would you like to share with the world?"
+                            rows="4"
+                            required
+                        ></textarea>
+                        <div class="char-counter">
+                            <span id="char-count">0</span>/280 characters
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="schedule-datetime"> Schedule For </label>
+                        <input type="datetime-local" id="schedule-datetime" class="form-control" required>
+                        <small class="form-text">Choose when to publish this post</small>
+                    </div>
+                    
+                    <!-- COMPLETELY REWRITTEN Image Upload Section -->
+                    <div class="form-group">
+                        <label class="form-label"> Add Image (Optional)</label>
+                        
+                        <!-- Hidden File Input -->
+                        <input 
+                            type="file" 
+                            id="image-input" 
+                            accept="image/jpeg,image/png,image/gif,image/webp" 
+                            class="hidden-file-input"
+                        >
+                        
+                        <!-- Upload Button -->
+                        <div id="upload-button" class="upload-button">
+                            <div class="upload-icon"></div>
+                            <h4>Click to Upload Image</h4>
+                            <p>Or drag and drop your image here</p>
+                            <small>Supports: JPEG, PNG, GIF, WebP (Max 5MB)</small>
+                        </div>
+                        
+                        <!-- Image Preview -->
+                        <div id="image-preview-container" class="image-preview-container hidden">
+                            <div class="image-preview-wrapper">
+                                <img id="preview-image" class="preview-image" src="" alt="Preview">
+                                <button type="button" id="remove-image" class="remove-image-btn">✕</button>
+                            </div>
+                            <div class="image-info">
+                                <span id="image-name" class="image-name">image.jpg</span>
+                                <span id="image-size" class="image-size">0 KB</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="post-button" class="btn btn-primary">
+                        <span id="post-button-text"> Schedule Post</span>
+                        <div id="post-loading" class="loading-spinner hidden"></div>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Posts Feed -->
+            <div class="posts-feed">
+                <h2 class="feed-title"> Your Posts</h2>
+                
+                <!-- Filter Tabs -->
+                <div class="post-filter-tabs">
+                    <button id="all-tab" class="filter-tab active" data-filter="all">
+                         All Posts <span id="all-count" class="count-badge">0</span>
+                    </button>
+                    <button id="scheduled-tab" class="filter-tab" data-filter="scheduled">
+                         Scheduled <span id="scheduled-count" class="count-badge">0</span>
+                    </button>
+                    <button id="published-tab" class="filter-tab" data-filter="published">
+                         Published <span id="published-count" class="count-badge">0</span>
+                    </button>
+                    <button id="failed-tab" class="filter-tab" data-filter="failed">
+                         Failed <span id="failed-count" class="count-badge">0</span>
+                    </button>
+                </div>
+                
+                <div id="posts-loading" class="posts-loading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading posts...</p>
+                </div>
+                <div id="posts-container" class="posts-container"></div>
+                <div id="no-posts" class="no-posts hidden">
+                    <div class="no-posts-icon"></div>
+                    <p>No posts found</p>
+                    <small>Create your first scheduled post above!</small>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="image-modal" class="image-modal hidden">
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-content">
+            <button id="close-modal" class="close-modal">×</button>
+            <img id="modal-image" src="" alt="Full size image">
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="success-toast" class="toast success-toast hidden">
+        <div class="toast-content">
+            <span class="toast-icon"></span>
+            <span id="toast-message">Success!</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

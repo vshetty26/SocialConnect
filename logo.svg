@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SocialConnect logo">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B6CB0"/>
+      <stop offset="100%" stop-color="#6B46C1"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="48" fill="url(#g)"/>
+  <!-- Chat bubble S mark -->
+  <g fill="#FFFFFF">
+    <path d="M176 72c0-8.837-7.163-16-16-16H96c-26.51 0-48 21.49-48 48s21.49 48 48 48h16c8.837 0 16 7.163 16 16s-7.163 16-16 16h-8c-8.837 0-16 7.163-16 16v8c0 2.209 2.686 3.318 4.243 1.757L120 184h40c26.51 0 48-21.49 48-48s-21.49-48-48-48z" opacity="0.9"/>
+  </g>
+</svg>
+
+
